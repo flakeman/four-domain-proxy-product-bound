@@ -1,0 +1,133 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+
+\title{Four Domain Proxy Product Bound}
+\author{Vladimir Kulanov}
+\date{}
+
+\newtheorem{theorem}{Theorem}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This paper presents a Lean 4 formalization of a product bound for four natural-number quantities. If each quantity is bounded by a corresponding proxy, then the product of the quantities is bounded by the product of the proxies. The result follows by applying monotonicity of natural-number multiplication three times. The formalization contains no admitted proof steps.
+\end{abstract}
+
+\section{Introduction \& Motivation}
+
+A collection of four nonnegative quantities may be represented by their product. When direct values are unavailable but componentwise upper bounds are known, it is useful to establish an upper bound on that product without expanding or estimating it separately. The term \emph{proxy} here means only a specified upper bound; it carries no statistical or domain-specific interpretation.
+
+The Lean 4 theorem studied below makes this elementary inference explicit and machine-checkable. Lean 4 provides the language and kernel used to check the proof \cite{lean4}.
+
+\section{Mathematical Model \& Definitions}
+
+Let $g,c,n,e,G,C,N,E\in\mathbb{N}$. The lowercase variables denote four quantities, and their uppercase counterparts denote proposed upper bounds. Assume
+\[
+g\leq G,\qquad c\leq C,\qquad n\leq N,\qquad e\leq E.
+\]
+Define the quantity of interest and its proxy bound by
+\[
+P=(gc)(ne)
+\qquad\text{and}\qquad
+B=(GC)(NE).
+\]
+All products use multiplication in $\mathbb{N}$. Consequently, the argument requires no additional nonnegativity hypotheses.
+
+\section{Main Theorem \& Proof Sketch}
+
+\begin{theorem}[Four domain proxy product bound]
+Under the componentwise assumptions above,
+\[
+(gc)(ne)\leq(GC)(NE).
+\]
+\end{theorem}
+
+\begin{proof}
+Monotonicity of multiplication on natural numbers gives
+\[
+gc\leq GC
+\quad\text{from}\quad
+g\leq G\ \text{and}\ c\leq C,
+\]
+and likewise
+\[
+ne\leq NE
+\quad\text{from}\quad
+n\leq N\ \text{and}\ e\leq E.
+\]
+Applying the same monotonicity property to these two inequalities yields
+\[
+(gc)(ne)\leq(GC)(NE).
+\]
+\end{proof}
+
+\section{Formalization Architecture in Lean 4}
+
+The complete proof file, \texttt{Proof.lean}, is:
+
+\begin{verbatim}
+theorem four_domain_proxy_product_bound
+    (g c n e G C N E : Nat)
+    (hg : g <= G) (hc : c <= C)
+    (hn : n <= N) (he : e <= E) :
+    (g * c) * (n * e) <= (G * C) * (N * E) := by
+  exact Nat.mul_le_mul
+    (Nat.mul_le_mul hg hc)
+    (Nat.mul_le_mul hn he)
+\end{verbatim}
+
+The notation \texttt{<=} in this listing is Lean's ASCII input for $\leq$. Each inner application of \texttt{Nat.mul\_le\_mul} combines one pair of componentwise bounds. The outer application combines the resulting two product bounds. No auxiliary definitions or tactics are needed.
+
+\section{Examples \& Limitations}
+
+For example, take
+\[
+(g,c,n,e)=(2,3,4,5),
+\qquad
+(G,C,N,E)=(3,4,5,6).
+\]
+Each componentwise inequality holds, and the theorem gives
+\[
+(2\cdot3)(4\cdot5)=120
+\leq
+(3\cdot4)(5\cdot6)=360.
+\]
+The bound can be exact: if each uppercase value equals its lowercase counterpart, then $P=B$.
+
+The theorem applies only when all four componentwise inequalities hold and all eight values are natural numbers. It does not establish that proposed proxies satisfy those inequalities, nor does it quantify uncertainty or establish that the resulting bound is tight. Extensions to other ordered number systems would require an appropriate multiplication-monotonicity result and its hypotheses.
+
+\section{Verification \& Reproducibility}
+
+Place the displayed declaration in \texttt{Proof.lean} within a Lean 4 Lake project whose build configuration includes that module. From the project root, run
+\begin{verbatim}
+lake build
+\end{verbatim}
+A successful build checks the configured targets, including \texttt{Proof.lean} under that configuration. To check the file directly with the project's Lean environment, run
+\begin{verbatim}
+lake env lean Proof.lean
+\end{verbatim}
+The displayed declaration contains zero occurrences of \texttt{sorry}; its proof term is constructed entirely from applications of \texttt{Nat.mul\_le\_mul}. The broader Lean mathematical-library ecosystem is described in \cite{mathlib}, but this declaration does not require a Mathlib import.
+
+\begin{thebibliography}{9}
+
+\bibitem{lean4}
+Leonardo de Moura and Sebastian Ullrich,
+``The Lean 4 Theorem Prover and Programming Language,''
+in \emph{Automated Deduction---CADE 28}, Lecture Notes in Computer Science,
+vol.~12699, Springer, 2021, pp.~625--635.
+\url{https://doi.org/10.1007/978-3-030-79876-5_37}.
+
+\bibitem{mathlib}
+The mathlib Community,
+``The Lean Mathematical Library,''
+in \emph{Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs},
+2020, pp.~367--381.
+\url{https://doi.org/10.1145/3372885.3373824}.
+
+\end{thebibliography}
+
+\end{document}
